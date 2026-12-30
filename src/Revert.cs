@@ -35,15 +35,6 @@ static class Revert
         return !File.Exists(file);
     }
 
-    static void DropEmpty(RegistryKey root, string path)
-    {
-        for (; path.Contains("\\"); path = path.Substring(0, path.LastIndexOf('\\')))
-        {
-            using (var k = root.OpenSubKey(path)) if (k != null && (k.SubKeyCount > 0 || k.ValueCount > 0)) return;
-            root.DeleteSubKey(path, false);
-        }
-    }
-
     static void Go(Steps w)
     {
         w.Step("Turning off the light taskbar");
@@ -54,21 +45,11 @@ static class Revert
 
         w.Step("Folders open in Windows' own Explorer again");
         if (Pc.TaskExists(Pc.RustyTask)) Pc.TaskOn(Pc.RustyTask, false);
-        if (File.Exists(Pc.Rusty)) Pc.Run(Pc.Rusty, "--unregister", 40);
         Pc.Stop("rustyfiles");
         Pc.SetLine(Pc.Hub + @"\launcher-data.ini", "start_with_windows", "0");
         using (var run = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))
             foreach (string v in new[] { "rustyfiles", "GAMEHUBLAUNCHER" }) run.DeleteValue(v, false);
-        using (var c = Registry.CurrentUser.CreateSubKey(@"Software\Classes"))
-            foreach (string k in Pc.FolderKeys.Concat(new[] { @"Directory\shell\open\command" })) // only what still points to rustyfiles
-                using (var x = c.OpenSubKey(k))
-                {
-                    if (x != null && ((x.GetValue("") as string) ?? "").IndexOf("rustyfiles", StringComparison.OrdinalIgnoreCase) >= 0) c.DeleteSubKeyTree(k, false);
-                    DropEmpty(c, k); // an empty entry left behind stops Explorer from opening folders
-                }
-        using (var d = Registry.CurrentUser.OpenSubKey(@"Software\Classes\Directory\shell", true))
-            if (d != null && d.SubKeyCount == 0 && (d.GetValue("") as string) == "open") d.DeleteValue("");
-        using (var c = Registry.CurrentUser.CreateSubKey(@"Software\Classes")) DropEmpty(c, @"Directory\shell");
+        Pc.GiveFoldersBack();
         w.Done(!Pc.FoldersOpenInRusty(), "");
 
         w.Step("Bringing back Explorer and Windows Search");

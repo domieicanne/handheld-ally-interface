@@ -201,16 +201,11 @@ static class Setup
         if (own && !had) { Tree(work + @"\rusty", roaming + @"\rustyfiles", true); OwnPaths(set); }
         foreach (string k in new[] { "catch_explorer_windows", "run_in_background", "directlook_enabled" }) Pc.SetLine(set, k, "false");
         if (test != null) { w.Done(true, "test"); return; }
+        Pc.OpenFoldersInRusty();
         // A virus scanner checks a new program at its first start, for up to half a minute. That happens here, not at the first folder.
+        // This start option opens no window and ends at once.
         w.Say("(its first start takes a while)");
-        Pc.Run(Pc.Rusty, "--register", 90);
-        if (!Pc.FoldersOpenInRusty())
-        {
-            string q = "\"" + Pc.Rusty + "\"";
-            string[] cmd = { q + " \"%1\"", q + " \"%1\"", q + " \"shell:MyComputerFolder\"", q, q + " \"shell:RecycleBinFolder\"" };
-            for (int i = 0; i < cmd.Length; i++)
-                using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + Pc.FolderKeys[i])) { k.SetValue("", cmd[i]); k.SetValue("DelegateExecute", ""); }
-        }
+        Pc.Run(Pc.Rusty, "--release-taskbar-autohide", 90);
         bool ok = File.Exists(Pc.Rusty) && Pc.FoldersOpenInRusty();
         w.Done(ok, ok ? "" : "folders do not open in it yet, run this setup again");
     }
@@ -249,7 +244,7 @@ static class Setup
         long size = new[] { Pc.Bar, Pc.Rusty, Path.GetDirectoryName(Pc.Bar) + @"\reshell.exe", Pc.Hub + @"\GameHub.exe", exe }.Where(File.Exists).Sum(f => new FileInfo(f).Length);
         using (var k = Pc.Machine.CreateSubKey(Pc.Entry))
         {
-            k.SetValue("DisplayName", Pc.Name); k.SetValue("DisplayVersion", "2.0"); k.SetValue("Publisher", Pc.Name);
+            k.SetValue("DisplayName", Pc.Name); k.SetValue("DisplayVersion", "2.0.1"); k.SetValue("Publisher", Pc.Name);
             k.SetValue("DisplayIcon", exe); k.SetValue("UninstallString", "\"" + exe + "\""); k.SetValue("InstallLocation", Path.GetDirectoryName(Pc.Bar));
             k.SetValue("EstimatedSize", (int)(size / 1024)); k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1);
         }

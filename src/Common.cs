@@ -100,10 +100,67 @@ static class Pc
     }
     public static readonly string[] FolderKeys = { @"Folder\shell\open\command", @"Folder\shell\explore\command", @"CLSID\{20D04FE0-3AEA-1069-A2D8-08002B30309D}\shell\open\command",
         @"CLSID\{52205fd8-5dfb-447d-801a-d0b52f2e83e1}\shell\opennewwindow\command", @"CLSID\{645FF040-5081-101B-9F08-00AA002F954E}\shell\open\command" };
+    // Windows asks a real folder's own class first, then "Folder". Another file manager may have put itself there: its choice stays.
+    public const string RealFolder = @"Directory\shell\open\command", Archive = "rustyfiles.Archive"; // the second: the explorer's own name for zip files and the like
+    static string Command(RegistryKey root, string key)
+    {
+        using (var k = root.OpenSubKey(@"Software\Classes\" + key)) return k == null ? null : (k.GetValue("") as string) ?? "";
+    }
+    static bool Has(string command, string part) { return command != null && command.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0; }
     public static bool FoldersOpenInRusty()
     {
-        using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Classes\" + FolderKeys[0]))
-            return k != null && ((k.GetValue("") as string) ?? "").IndexOf(Rusty, StringComparison.OrdinalIgnoreCase) >= 0;
+        string real = Command(Registry.CurrentUser, RealFolder);
+        return Has(Command(Registry.CurrentUser, FolderKeys[0]), Rusty) && (!Has(real, "rustyfiles") || Has(real, Rusty));
+    }
+    public static void OpenFoldersInRusty()
+    {
+        string q = "\"" + Rusty + "\"";
+        string[] cmd = { q + " \"%1\"", q + " \"%1\"", q + " \"shell:MyComputerFolder\"", q, q + " \"shell:RecycleBinFolder\"" };
+        for (int i = 0; i < cmd.Length; i++)
+            using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + FolderKeys[i])) { k.SetValue("", cmd[i]); k.SetValue("DelegateExecute", ""); }
+        string real = Command(Registry.CurrentUser, RealFolder);
+        if (real != null ? !Has(real, "rustyfiles") : Command(Machine, RealFolder) != null) return;
+        using (var s = Registry.CurrentUser.CreateSubKey(@"Software\Classes\Directory\shell"))
+        {
+            string verb = (s.GetValue("") as string) ?? "";
+            if (verb != "" && !verb.Equals("open", StringComparison.OrdinalIgnoreCase)) return;
+            using (var c = s.CreateSubKey(@"open\command")) { c.SetValue("", q + " \"%1\""); c.DeleteValue("DelegateExecute", false); }
+            s.SetValue("", "open");
+        }
+    }
+    // Folders, This PC, the bin and zip files belong to Windows again.
+    public static void GiveFoldersBack()
+    {
+        using (var c = Registry.CurrentUser.CreateSubKey(@"Software\Classes"))
+            foreach (string k in FolderKeys.Concat(new[] { RealFolder })) // only what still points to rustyfiles
+                using (var x = c.OpenSubKey(k))
+                {
+                    if (x != null && ((x.GetValue("") as string) ?? "").IndexOf("rustyfiles", StringComparison.OrdinalIgnoreCase) >= 0) c.DeleteSubKeyTree(k, false);
+                    DropEmpty(c, k); // an empty entry left behind stops Explorer from opening folders
+                }
+        using (var d = Registry.CurrentUser.OpenSubKey(@"Software\Classes\Directory\shell", true))
+            if (d != null && d.SubKeyCount == 0 && (d.GetValue("") as string) == "open") d.DeleteValue("");
+        using (var c = Registry.CurrentUser.CreateSubKey(@"Software\Classes"))
+        {
+            DropEmpty(c, @"Directory\shell");
+            // the light explorer also offered itself for zip files and the like
+            c.DeleteSubKeyTree(Archive, false);
+            foreach (string e in new[] { ".zip", ".7z", ".rar", ".tar", ".tgz", ".txz", ".tzst", ".tbz2", ".tbz", ".gz", ".bz2", ".xz", ".zst" })
+                using (var x = c.OpenSubKey(e + @"\OpenWithProgids", true)) if (x != null) x.DeleteValue(Archive, false);
+        }
+        using (var s = Registry.CurrentUser.CreateSubKey("Software"))
+        {
+            s.DeleteSubKeyTree("rustyfiles", false);
+            using (var r = s.OpenSubKey("RegisteredApplications", true)) if (r != null) r.DeleteValue("rustyfiles", false);
+        }
+    }
+    static void DropEmpty(RegistryKey root, string path)
+    {
+        for (; path != ""; path = path.Substring(0, Math.Max(0, path.LastIndexOf('\\'))))
+        {
+            using (var k = root.OpenSubKey(path)) if (k != null && (k.SubKeyCount > 0 || k.ValueCount > 0)) return;
+            root.DeleteSubKey(path, false);
+        }
     }
     public static RegistryKey Machine { get { return RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64); } }
     public static bool Admin() { return new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator); }
