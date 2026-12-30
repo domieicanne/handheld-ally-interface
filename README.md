@@ -8,9 +8,9 @@ This is the only page the setup shows before it installs:
 
 ![This setup replaces your Windows Explorer and taskbar](docs/setup-page.png)
 
-> **Official release 2.0, 28 December 2026.** It takes the place of the older "My Taskbar Setup". The taskbar and the file explorer in it are tested on my PC. The setup itself has not been run yet: Avast stopped it before its test installs. Create a restore point before you try it.
+> **Official release 2.0.1, 30 December 2026.** It takes the place of the older "My Taskbar Setup". Installed for real on my own PC (a ROG Ally with Windows 11) on 30 December 2026: the taskbar, GameHub and the file explorer work, folders open in it from other programs too, and everything starts by itself after a restart. The uninstaller's folder step is tested, but this version has not been uninstalled for real yet. Create a restore point before you try it.
 >
-> **Measured with the version before it, idle:** the interface uses 164 MB of memory (7 programs), against 592 MB (16 programs) for Windows' own taskbar, Explorer and Search. Processor use is the same, about 0.04 %.
+> **Measured, idle, with no folder open:** the interface uses 63 MB of memory (4 programs), against 592 MB (16 programs) for Windows' own taskbar, Explorer and Search. An open file explorer window adds about 57 MB. Processor use is about the same, under 0.1 %.
 >
 > **Avast** may hold or block new builds (`IDP.HELU.PSD11`). Its Gaming Mode also takes the full-screen GameHub for a game and pauses the sign-in tasks until the PC starts again.
 
