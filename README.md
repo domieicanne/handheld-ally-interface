@@ -26,6 +26,9 @@ This is the only page the setup shows before it installs:
 
 ## Features
 
+- **A perfect match for any ASUS handheld.** Made on a ROG Ally, for ASUS handhelds: a full-screen launcher, a slim taskbar, and G-Helper with everything it needs, in its newest official version. Tested on the ROG Ally (RC71L); other models have not been tried yet
+- **Very light: 63 MB of memory at rest, against 592 MB for normal Windows.** That is 89 % less for the taskbar, launcher and file explorer together, with 4 programs running instead of 16 (measured on the ROG Ally)
+- **Starts by itself** with Windows. It passed a real installation and a restart
 - One setup for everyone. It asks nothing: one page says that it replaces the Windows Explorer and taskbar, and that uninstalling is the only way back
 - One entry in the list of installed apps, **Handheld Ally Interface**, for the taskbar, the file explorer, GameHub and G-Helper together
 - Keeps an existing GameHub list, G-Helper settings and rustyfiles settings
