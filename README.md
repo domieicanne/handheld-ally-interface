@@ -65,12 +65,28 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 The setup appears in the `dist` folder.
 
+## Allow it in your antivirus
+
+The programs are not code-signed, so an antivirus may stop the file explorer from changing your files. Example: Avast's Ransomware Shield blocked renaming a folder on the Desktop. The file explorer got "Access is denied", and Avast showed no message.
+
+So that renaming, deleting and moving through your folders works, add the files inside `C:\Program Files\topbar` to your antivirus's list of allowed apps after installing:
+
+| File | What it is |
+|---|---|
+| `C:\Program Files\topbar\rustyfiles.exe` | The file explorer. This is the one that renames, moves and deletes your files |
+| `C:\Program Files\topbar\topbar.exe` | The taskbar |
+| `C:\Program Files\topbar\reshell.exe` | Starts the taskbar again if it stops |
+
+In Avast: **Menu > Settings > General > Blocked & Allowed apps**, then add the file and allow it for the Ransomware Shield. Other antivirus programs have a similar list.
+
+Allow only these files, and leave the antivirus itself on. An allowed program can change and delete protected files without the antivirus asking you first.
+
 ## Good to know
 
 - The taskbar and the file explorer do not update themselves: they stay at WinRust 0.9.0 and rustyfiles 1.3.5 until this setup is built again. WinRust's own updater also emptied the disk cleaner's 30-day quarantine, which now has to be emptied by hand.
 - The Windows Settings app does not open while the interface is installed, because it needs Windows Explorer. Sound, Wi-Fi, Bluetooth and power are in the taskbar.
 - On an ASUS PC, Microsoft .NET keeps its own entry in the list of apps: other programs may use it too.
-- The programs are not code-signed, so Windows or an antivirus may warn about them.
+- The programs are not code-signed, so Windows or an antivirus may warn about them. See [Allow it in your antivirus](#allow-it-in-your-antivirus).
 
 ## Credits
 
